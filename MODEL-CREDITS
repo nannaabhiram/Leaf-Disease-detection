@@ -1,0 +1,15 @@
+BioCLIP 2.5 Mobile FastViT
+Source: https://huggingface.co/crazedcodernate/bioclip-2.5-mobile-fastvit
+License: MIT (as stated by the model publisher)
+Teacher: BioCLIP 2.5, Imageomics Institute
+Training data: iNaturalist 2021
+Unmodified published model files: flora_student_fp32.onnx, taxa_labels.json, taxa_table.npy.
+MIT license terms: https://opensource.org/license/mit
+
+CropGuard
+Source: https://huggingface.co/AbhiCommits/cropguard-models
+Model author: AbhiCommits
+License: Creative Commons Attribution-ShareAlike 4.0 International
+License text: https://creativecommons.org/licenses/by-sa/4.0/legalcode
+Unmodified published files: cropguard.static-int8.onnx, classes.json.
+Dataset: PlantVillage, Mohanty, Hughes & Salathé (2016).

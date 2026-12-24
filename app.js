@@ -1,5 +1,4 @@
 'use strict';
-let labels = [];
 const cropNames = {'Cherry_(including_sour)':'Cherry','Corn_(maize)':'Corn (maize)','Pepper_bell':'Bell pepper'};
 function formatLabel(raw) {
     const [plant,condition] = raw.split('___');
@@ -12,24 +11,14 @@ const video = el('camera');
 const photo = el('photo');
 const canvas = document.createElement('canvas');
 canvas.width = canvas.height = 224;
-let model, stream, generation = 0, current = null;
+let stream, generation = 0, current = null;
 let history = [];
 try { history = JSON.parse(localStorage.getItem('leaf-scan-history') || '[]'); } catch { history = []; }
 if (!Array.isArray(history)) history = [];
 const ready = (async () => {
     try {
-        await tf.ready();
-        const response = await fetch('./models/plant38/class_indices.json');
-        if (!response.ok) throw new Error('Class labels unavailable');
-        const classes = await response.json();
-        labels = Array.from({length:38}, (_,index)=>formatLabel(classes[index]));
-        const crops = [...new Set(labels.map(([crop])=>crop))];
-        el('plant').append(...crops.map(crop=>new Option(crop,crop)),new Option('Other plant (unsupported)','other'));
-        model = await tf.loadLayersModel('./models/plant38/model.json');
-        if (model.outputs[0].shape.at(-1) !== labels.length) throw new Error('Model label mismatch');
-        const warmup = tf.tidy(() => model.predict(tf.zeros([1,224,224,3])));
-        await warmup.data(); warmup.dispose();
-        el('modelStatus').textContent = '38-class model ready';
+        await plantModels.initialize();
+        el('modelStatus').textContent = 'Plant and disease models ready';
         return true;
     } catch (error) {
         console.error(error);
@@ -46,56 +35,50 @@ function draw(source) {
     canvas.getContext('2d').drawImage(source,(width-size)/2,(height-size)/2,size,size,0,0,224,224);
     return true;
 }
+function renderMatches(entries) {
+    el('alternatives').replaceChildren(...entries.map(({name,detail})=>{
+        const li=document.createElement('li'); li.textContent=name;
+        const score=document.createElement('span'); score.textContent=detail; li.append(score); return li;
+    }));
+}
 async function classify(source, session) {
     if (!(await ready) || session !== generation || !draw(source)) return;
-    const selected = el('plant').value;
-    if (selected === 'other') {
-        showUnsupported();
+    // Snapshot each frame so the two models receive the same pixels, even if another scan starts.
+    const frame=document.createElement('canvas');frame.width=frame.height=224;
+    frame.getContext('2d').drawImage(canvas,0,0);
+    const species=await plantModels.identify(frame);
+    if(session!==generation) return;
+    const ranked=await plantModels.diagnose(frame);
+    if(session!==generation) return;
+    const identified=species[0];
+    const best=ranked[0];
+    const [crop,disease]=formatLabel(best.raw);
+    const extraSpecies=['Maple','Mango','Neem'];
+    const isExtra=extraSpecies.includes(identified.name);
+    const cropAgreement=identified.name===crop;
+    const reliable=best.probability>=.8;
+    el('speciesMatch').textContent=identified.name+' · '+identified.scientific;
+    el('speciesDetails').textContent='Species similarity '+identified.score.toFixed(2)+' (cosine score)';
+    if(isExtra || (!reliable && !cropAgreement)) {
+        current=null;
+        el('crop').textContent=identified.name.toUpperCase();
+        el('diagnosis').textContent=isExtra?'Disease model unavailable':'Uncertain plant or disease';
+        el('resultBadge').textContent=isExtra?'SPECIES MATCH':'UNCERTAIN';
+        el('advice').textContent=isExtra?'The species model suggests this plant. A trained disease classifier for it is not available.':'The species and disease models disagree. Try another clear photo.';
+        el('score').textContent='—';el('bar').style.width='0%';
+        renderMatches(species.slice(0,3).map(taxon=>({name:taxon.name+' · '+taxon.scientific,detail:taxon.score.toFixed(2)})));
+        el('save').disabled=true;
         return;
     }
-    const prediction = tf.tidy(() => {
-        const input = tf.browser.fromPixels(canvas).toFloat().div(255).expandDims(0);
-        return model.predict(input);
-    });
-    let values;
-    try { values = Array.from(await prediction.data()); } finally { prediction.dispose(); }
-    if (session !== generation || selected !== el('plant').value) return;
-    const ranked = values.map((probability,index)=>({probability,index})).sort((a,b)=>b.probability-a.probability);
-    const candidates = selected === 'auto' ? ranked : ranked.filter(entry=>labels[entry.index][0] === selected);
-    const best = candidates[0];
-    const [crop,disease] = labels[best.index];
-    const confident = best.probability >= 0.8 && ranked[0].index === best.index;
-    const tip = disease === 'Healthy'
-        ? 'Continue normal care and check new growth regularly.'
-        : 'Keep the plant under observation and seek local agricultural guidance before treatment.';
-    current = {crop,disease,score:Math.round(best.probability*100),confident,time:new Date().toISOString()};
-    el('crop').textContent = crop.toUpperCase();
-    el('diagnosis').textContent = confident ? disease : 'Uncertain leaf match';
-    el('resultBadge').textContent = confident ? 'MATCH' : 'UNCERTAIN';
-    el('advice').textContent = confident ? tip : 'This could be an unsupported plant. Try a clear, centered leaf photo or select its crop type.';
-    el('score').textContent = current.score+'%';
-    el('bar').style.width = current.score+'%';
-    el('alternatives').replaceChildren(...candidates.slice(0,3).map(({index,probability}) => {
-        const li=document.createElement('li'); li.textContent=labels[index].join(' · ');
-        const score=document.createElement('span');score.textContent=Math.round(probability*100)+'%';li.append(score);return li;
-    }));
-    el('save').disabled = !confident;
+    current={crop,disease,score:Math.round(best.probability*100),confident:reliable,time:new Date().toISOString()};
+    el('crop').textContent=crop.toUpperCase();
+    el('diagnosis').textContent=reliable?disease:'Uncertain disease match';
+    el('resultBadge').textContent=reliable?'MATCH':'UNCERTAIN';
+    el('advice').textContent=reliable?(cropAgreement?'Both models suggest the same crop.':'The crop-disease model suggests this result; the species model differs. Verify the plant before treatment.'):'Try another close, well-lit image of the leaf.';
+    el('score').textContent=current.score+'%';el('bar').style.width=current.score+'%';
+    renderMatches(ranked.slice(0,3).map(entry=>({name:formatLabel(entry.raw).join(' · '),detail:Math.round(entry.probability*100)+'%'})));
+    el('save').disabled=!reliable;
 }
-function showUnsupported() {
-    current = null;
-    el('crop').textContent = 'OTHER PLANT';
-    el('diagnosis').textContent = 'Plant not supported';
-    el('resultBadge').textContent = 'UNSUPPORTED';
-    el('advice').textContent = 'This model has 14 crop types. Tree species such as maple are outside its training classes.';
-    el('score').textContent = '—';
-    el('bar').style.width = '0%';
-    el('alternatives').replaceChildren();
-    el('save').disabled = true;
-}
-el('plant').addEventListener('change', () => {
-    if (el('plant').value === 'other') showUnsupported();
-    else if (!photo.hidden) classify(photo,generation).catch(console.error);
-});
 
 function stopCamera() {
     generation++;

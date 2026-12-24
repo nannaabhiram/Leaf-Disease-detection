@@ -1,35 +1,33 @@
 # Leaf Disease Detection
 
-A mobile-friendly browser application for preliminary plant health screening. It uses a pretrained MobileNet-based deep learning model to classify 38 leaf conditions across 14 crops, with inference performed on the device.
-
-[Open the live application](https://nannaabhiram.github.io/Leaf-Disease-detection/)
+A phone-friendly web app for automatic plant identification and preliminary crop disease screening. Open the [live scanner](https://nannaabhiram.github.io/Leaf-Disease-detection/) and grant camera access, or upload a leaf photo.
 
 ## Features
 
-- Continuous rear-camera scanning with automatic predictions
-- Photo upload for existing images
-- Automatic crop identification and optional crop selection
-- The three leading matches with actual model probabilities
-- Uncertainty indication when confidence is below 80% or the selected crop disagrees with the leading prediction
-- Explicit unsupported-plant selection, including tree species such as maple
-- Local scan history and general plant care guidance
+- Continuous camera scanning and photo upload
+- Automatic species lookup from 4,271 botanical taxa, including maple, mango and neem
+- ResNet50 disease predictions for 38 conditions across 14 crops
+- Separate species cosine similarity and calibrated disease probabilities
+- Uncertainty and unsupported-disease messages
+- Saved crop disease scans on the device
+- Local ONNX inference; photos are not uploaded
 
-## Supported crops
+## Coverage and limitations
 
-Apple, blueberry, cherry, corn (maize), grape, orange, peach, bell pepper, potato, raspberry, soybean, squash, strawberry and tomato. Available healthy and disease categories vary by crop. The complete label mapping is in `models/plant38/class_indices.json`.
+Species identification uses a mobile BioCLIP 2.5 student encoder and its taxon embedding table. Maple, mango and neem are included in the species model. These three plants do not currently have a trained disease classifier in this app. Other species can be suggested by the species model. Disease screening covers apple, blueberry, cherry, corn, grape, orange, peach, bell pepper, potato, raspberry, soybean, squash, strawberry and tomato. Both models can misclassify photographs, particularly isolated leaves and field images. Species cosine scores are similarities rather than calibrated probabilities. CropGuard logits use its published validation temperature (0.591); calibration on real-world phone images has not been established.
 
-## Model and evaluation
+## Evaluation
 
-The model uses a MobileNet backbone trained on the PlantVillage dataset. It expects 224 × 224 RGB inputs with pixel values scaled to [0, 1]. The app center-crops images and uses TensorFlow.js for local inference.
-
-A smoke test on six labeled PlantVillage images returned the correct top-1 class for all six. Results were apple scab (91.8%), corn common rust (approximately 100%), grape black rot (96.0%), potato early blight (99.8%), healthy strawberry (99.5%) and healthy tomato (99.8%). These are individual model scores on a small dataset sample that may overlap training data, not an independent accuracy evaluation. Field accuracy and an 80% real-world accuracy target remain unverified. Unsupported plants and non-leaf images can still produce incorrect high-confidence classifications in automatic mode.
+The new quantized ResNet50 produced the expected disease on six labeled PlantVillage smoke-test images. The provided apple scab example was ranked as apple scab with a 97.6% model score. The supplied maple leaf image was identified as an Acer species. These are limited inference checks, not an independent field evaluation. Mango and neem species labels are verified in the model taxonomy, but image-level performance on those species remains unverified. For CropGuard's original fp32 model, the model author reports 99.11% accuracy on a leaf-grouped PlantVillage test split; that benchmark does not measure phone-camera field accuracy.
 
 ## Run locally
 
-Serve the repository with `npx http-server . -p 8000` and open `http://localhost:8000`. Mobile camera access requires HTTPS. Leaf images stay in the browser.
+Serve the repository using `npx http-server . -p 8000`, then visit `http://localhost:8000`. HTTPS is required for camera access on mobile. The first model load downloads approximately 88 MB of model files.
 
-## Credits
+## Model credits
 
-Application implementation and integration: Nanna Abhiram.
+- Species: [BioCLIP 2.5 Mobile FastViT](https://huggingface.co/crazedcodernate/bioclip-2.5-mobile-fastvit), MIT, distilled from BioCLIP 2.5 by Imageomics Institute, trained on iNaturalist 2021. Model and taxon table are redistributed unmodified.
+- Disease: [CropGuard](https://huggingface.co/AbhiCommits/cropguard-models), CC BY-SA 4.0, trained on PlantVillage. The published static INT8 model is redistributed unmodified under its original license.
+- Runtime: ONNX Runtime Web.
 
-The pretrained 38-class model and label mapping are from [Greenathon-Plant-AI](https://github.com/Rishit-dagli/Greenathon-Plant-AI), Copyright 2020 Rishit Dagli, Apache License 2.0. See `MODEL-LICENSE-PLANT38`. Model training data: [PlantVillage Dataset](https://github.com/spMohanty/PlantVillage-Dataset).
+See `MODEL-CREDITS` for source links and license details.
