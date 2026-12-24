@@ -1,24 +1,35 @@
 # Leaf Disease Detection
 
-A mobile-friendly browser application for preliminary plant health screening. It uses a trained MobileNetV2 classifier to estimate eight leaf conditions for tomato, potato and bell pepper plants.
+A mobile-friendly browser application for preliminary plant health screening. It uses a pretrained MobileNet-based deep learning model to classify 38 leaf conditions across 14 crops, with inference performed on the device.
+
+[Open the live application](https://nannaabhiram.github.io/Leaf-Disease-detection/)
 
 ## Features
 
 - Continuous rear-camera scanning with automatic predictions
-- Photo upload for previously captured leaf images
-- Confidence scores and the three leading matches
-- Uncertainty indication below 80% model confidence
-- Suggestions for general plant care and a local scan history
-- On-device inference with TensorFlow.js; leaf images are not uploaded
+- Photo upload for existing images
+- Automatic crop identification and optional crop selection
+- The three leading matches with actual model probabilities
+- Uncertainty indication when confidence is below 80% or the selected crop disagrees with the leading prediction
+- Explicit unsupported-plant selection, including tree species such as maple
+- Local scan history and general plant care guidance
 
-## Run locally
+## Supported crops
 
-Serve the repository with a static HTTP server, for example `npx http-server . -p 8000`. Open `http://localhost:8000`. Camera access on a phone requires HTTPS. The published website is https://nannaabhiram.github.io/Leaf-Disease-detection/.
+Apple, blueberry, cherry, corn (maize), grape, orange, peach, bell pepper, potato, raspberry, soybean, squash, strawberry and tomato. Available healthy and disease categories vary by crop. The complete label mapping is in `models/plant38/class_indices.json`.
 
 ## Model and evaluation
 
-The model takes 224 × 224 RGB images normalized to [-1, 1]. Input images are center-cropped. The model predicts eight trained categories: pepper bacterial spot/healthy, potato early blight/late blight/healthy, and tomato early blight/late blight/healthy. The displayed probability is model confidence. Field accuracy and the 80% accuracy target have not been independently validated. Unsupported crops or non-leaf images may produce misleading classifications.
+The model uses a MobileNet backbone trained on the PlantVillage dataset. It expects 224 × 224 RGB inputs with pixel values scaled to [0, 1]. The app center-crops images and uses TensorFlow.js for local inference.
+
+A smoke test on six labeled PlantVillage images returned the correct top-1 class for all six. Results were apple scab (91.8%), corn common rust (approximately 100%), grape black rot (96.0%), potato early blight (99.8%), healthy strawberry (99.5%) and healthy tomato (99.8%). These are individual model scores on a small dataset sample that may overlap training data, not an independent accuracy evaluation. Field accuracy and an 80% real-world accuracy target remain unverified. Unsupported plants and non-leaf images can still produce incorrect high-confidence classifications in automatic mode.
+
+## Run locally
+
+Serve the repository with `npx http-server . -p 8000` and open `http://localhost:8000`. Mobile camera access requires HTTPS. Leaf images stay in the browser.
 
 ## Credits
 
-Application implementation: Nanna Abhiram. The trained MobileNetV2 model and its class mapping are from [ManojAhire/plant-disease-project](https://github.com/ManojAhire/plant-disease-project), MIT license. The model topology has been converted for TensorFlow.js inference compatibility, retaining the original trained weights. See `MODEL-LICENSE` for the original license.
+Application implementation and integration: Nanna Abhiram.
+
+The pretrained 38-class model and label mapping are from [Greenathon-Plant-AI](https://github.com/Rishit-dagli/Greenathon-Plant-AI), Copyright 2020 Rishit Dagli, Apache License 2.0. See `MODEL-LICENSE-PLANT38`. Model training data: [PlantVillage Dataset](https://github.com/spMohanty/PlantVillage-Dataset).
