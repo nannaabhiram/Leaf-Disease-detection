@@ -8,6 +8,7 @@
 [![GitHub](https://img.shields.io/badge/GitHub-Repository-24292F?style=for-the-badge&logo=github)](https://github.com/nannaabhiram/Leaf-Disease-detection)
 
 [![Release](https://img.shields.io/github/v/release/nannaabhiram/Leaf-Disease-detection?style=flat-square&color=27864D)](https://github.com/nannaabhiram/Leaf-Disease-detection/releases)
+[![License: MIT](https://img.shields.io/badge/Application%20License-MIT-27864D?style=flat-square)](LICENSE)
 ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=flat-square&logo=javascript&logoColor=black)
 ![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=flat-square&logo=html5&logoColor=white)
 ![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=flat-square&logo=css3&logoColor=white)
@@ -56,6 +57,32 @@ Leaf Disease Detection is a mobile-friendly web application that uses two pretra
 2. BioCLIP 2.5 Mobile FastViT generates a visual embedding and matches it against 4,271 botanical taxa.
 3. The ResNet50 crop disease classifier evaluates the leaf against 38 trained conditions.
 4. The app displays separate identification and disease results, probabilities, and uncertainty guidance.
+
+## System architecture
+
+```mermaid
+flowchart TD
+    A[Mobile camera or photo upload] --> B[Capture and center-crop<br/>224 × 224 RGB]
+    B --> C[BioCLIP 2.5 Mobile FastViT<br/>ONNX species encoder]
+    B --> D[ResNet50 CropGuard<br/>ONNX disease classifier]
+    C --> E[1024-dimensional embedding]
+    E --> F[Cosine similarity against<br/>4,271 taxon embeddings]
+    D --> G[38 disease and healthy logits]
+    G --> H[Temperature-scaled softmax<br/>T = 0.591]
+    F --> I[Compare species and disease results]
+    H --> I
+    I --> J{Decision}
+    J -->|Supported crop and score ≥ 80%| K[Disease suggestion and confidence]
+    J -->|Maple, mango or neem match| L[Species match and<br/>disease unavailable]
+    J -->|Low confidence or disagreement| M[Uncertain result or warning]
+    K --> N[Display result]
+    L --> N
+    M --> N
+    K -->|User saves eligible result| O[(Browser localStorage)]
+    P[GitHub Pages static assets] -. model and UI downloads .-> B
+```
+
+[Detailed architecture](docs/architecture.md) · [Models and evaluation](docs/models-and-evaluation.md) · [User and deployment guide](docs/user-guide.md) · [Project Wiki](https://github.com/nannaabhiram/Leaf-Disease-detection/wiki)
 
 ## Tech stack
 
@@ -106,6 +133,10 @@ docker run --rm -p 8080:80 ghcr.io/nannaabhiram/leaf-disease-detection:1.0.1
 Visit `http://localhost:8080`. For a mobile device connecting over a network, serve the application over HTTPS to enable camera access. The public GitHub Pages demo already uses HTTPS.
 
 [Release notes and downloads](https://github.com/nannaabhiram/Leaf-Disease-detection/releases) · [Container package](https://github.com/users/nannaabhiram/packages/container/package/leaf-disease-detection)
+
+## License
+
+The original application source code and documentation are distributed under the [MIT License](LICENSE). The pretrained models and their associated files are distributed under the separate licenses stated in [MODEL-CREDITS](MODEL-CREDITS) (MIT for BioCLIP and CC BY-SA 4.0 for CropGuard).
 
 ## Model credits
 
