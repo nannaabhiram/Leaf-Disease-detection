@@ -99,8 +99,8 @@ Visit `http://localhost:8000`. Camera access on a phone requires HTTPS. The firs
 A versioned Docker package is built from each release and published to GitHub Container Registry.
 
 ```bash
-docker pull ghcr.io/nannaabhiram/leaf-disease-detection:1.0.0
-docker run --rm -p 8080:80 ghcr.io/nannaabhiram/leaf-disease-detection:1.0.0
+docker pull ghcr.io/nannaabhiram/leaf-disease-detection:1.0.1
+docker run --rm -p 8080:80 ghcr.io/nannaabhiram/leaf-disease-detection:1.0.1
 ```
 
 Visit `http://localhost:8080`. For a mobile device connecting over a network, serve the application over HTTPS to enable camera access. The public GitHub Pages demo already uses HTTPS.
