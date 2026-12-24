@@ -7,6 +7,7 @@
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-Open%20Scanner-27864D?style=for-the-badge&logo=githubpages&logoColor=white)](https://nannaabhiram.github.io/Leaf-Disease-detection/)
 [![GitHub](https://img.shields.io/badge/GitHub-Repository-24292F?style=for-the-badge&logo=github)](https://github.com/nannaabhiram/Leaf-Disease-detection)
 
+[![Release](https://img.shields.io/github/v/release/nannaabhiram/Leaf-Disease-detection?style=flat-square&color=27864D)](https://github.com/nannaabhiram/Leaf-Disease-detection/releases)
 ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=flat-square&logo=javascript&logoColor=black)
 ![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=flat-square&logo=html5&logoColor=white)
 ![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=flat-square&logo=css3&logoColor=white)
@@ -92,6 +93,19 @@ npx http-server . -p 8000
 ```
 
 Visit `http://localhost:8000`. Camera access on a phone requires HTTPS. The first visit downloads approximately 88 MB of model files.
+
+### Run as a container
+
+A versioned Docker package is built from each release and published to GitHub Container Registry.
+
+```bash
+docker pull ghcr.io/nannaabhiram/leaf-disease-detection:1.0.0
+docker run --rm -p 8080:80 ghcr.io/nannaabhiram/leaf-disease-detection:1.0.0
+```
+
+Visit `http://localhost:8080`. For a mobile device connecting over a network, serve the application over HTTPS to enable camera access. The public GitHub Pages demo already uses HTTPS.
+
+[Release notes and downloads](https://github.com/nannaabhiram/Leaf-Disease-detection/releases) · [Container package](https://github.com/users/nannaabhiram/packages/container/package/leaf-disease-detection)
 
 ## Model credits
 
