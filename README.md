@@ -12,6 +12,14 @@ A phone-friendly web app for automatic plant identification and preliminary crop
 - Saved crop disease scans on the device
 - Local ONNX inference; photos are not uploaded
 
+## Technologies and topics
+
+- **Deep learning and machine learning** — pretrained neural networks for plant identification and disease classification
+- **Computer vision** — image recognition from live camera frames and uploaded leaf photos
+- **Leaf disease detection and plant identification** — ResNet50 and BioCLIP 2.5 Mobile FastViT
+- **ONNX Runtime Web** — browser-based inference with JavaScript, HTML and CSS
+- **Precision agriculture** — preliminary plant health screening for mobile users
+
 ## Coverage and limitations
 
 Species identification uses a mobile BioCLIP 2.5 student encoder and its taxon embedding table. Maple, mango and neem are included in the species model. These three plants do not currently have a trained disease classifier in this app. Other species can be suggested by the species model. Disease screening covers apple, blueberry, cherry, corn, grape, orange, peach, bell pepper, potato, raspberry, soybean, squash, strawberry and tomato. Both models can misclassify photographs, particularly isolated leaves and field images. Species cosine scores are similarities rather than calibrated probabilities. CropGuard logits use its published validation temperature (0.591); calibration on real-world phone images has not been established.
