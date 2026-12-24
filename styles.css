@@ -3,3 +3,18 @@
 .plant-label{display:block;color:#557064;font-size:13px;font-weight:650;margin-bottom:5px}.plant-select{font:inherit;color:#173c31;background:#f6f8f1;border:1px solid #dbe7d8;border-radius:9px;width:100%;padding:10px 12px;margin-bottom:12px}
 
 .species-result{display:grid;gap:3px;padding:12px;background:#edf4e9;border-radius:12px;margin-bottom:16px}.species-result small,.species-result span{font-size:12px;color:#557064}.species-result strong{font-size:15px}.auto-label{margin:0 0 10px}
+
+.coverage-overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 18px}
+.coverage-stat{background:#eaf1e2;border:1px solid #d7e5d1;border-radius:15px;padding:14px 16px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.coverage-stat strong{font-size:clamp(23px,3.5vw,32px);line-height:1.05;letter-spacing:-.03em;color:#23543d}
+.coverage-stat span{font-size:13px;color:#557064;font-weight:600;line-height:1.25}
+.coverage-detail,.roadmap{margin-top:18px}
+.crop-list{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0;padding:0;list-style:none}
+.crop-list li{background:#edf4e9;border:1px solid #dbe7d8;padding:6px 10px;border-radius:999px;color:#23543d;font-size:13px;font-weight:600}
+.coverage-note{font-size:14px;margin:16px 0 0;padding:13px 15px;background:#f5f7ef;border-radius:12px;color:#557064}
+.roadmap-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
+.roadmap-item{display:flex;flex-direction:column;gap:7px;padding:17px;border:1px solid #dfe8da;border-radius:15px;background:#f8faf5}
+.roadmap-item strong{font-size:24px;letter-spacing:-.025em;line-height:1.2;color:#23543d}
+.roadmap-count{font-size:13px;font-weight:650;color:#50744f}
+.roadmap-item p{font-size:14px;color:#667c70;margin:0}
+@media(max-width:680px){.coverage-overview{gap:6px}.coverage-stat{padding:10px 9px;border-radius:12px}.coverage-stat strong{font-size:23px}.coverage-stat span{font-size:11px}.roadmap-grid{grid-template-columns:1fr}.roadmap-item{padding:14px}.roadmap-item strong{font-size:22px}}

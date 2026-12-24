@@ -2,15 +2,39 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123f30">
-<title>Leaf Disease Detection</title><link rel="stylesheet" href="styles.css?v=4">
+<title>Leaf Disease Detection</title><link rel="stylesheet" href="styles.css?v=5">
 <script defer src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/ort.min.js"></script><script defer src="plant-models.js?v=1"></script><script defer src="app.js?v=4"></script>
 </head>
 <body>
 <header><div class="brand"><span class="mark">✳</span><div><strong>Leaf Disease Detection</strong><small>Plant health scanner</small></div></div><span id="modelStatus" class="status" role="status">Loading model…</span></header>
 <main>
-<section class="intro"><p class="kicker">LEAF HEALTH SCANNER</p><h1>See what your leaf is telling you.</h1><p>Automatically identify plants and screen 38 crop leaf conditions with two deep learning models.</p></section>
+<section class="intro"><p class="kicker">LEAF HEALTH SCANNER</p><h1>See what your leaf is telling you.</h1><p>Automatically identify plants and screen crop leaf conditions with two deep learning models.</p></section>
+
+<section class="coverage-overview" aria-label="Current model coverage">
+    <div class="coverage-stat"><strong>4,271</strong><span>Plant species in lookup</span></div>
+    <div class="coverage-stat"><strong>14</strong><span>Crop types with disease screening</span></div>
+    <div class="coverage-stat"><strong>38</strong><span>Disease &amp; healthy classes</span></div>
+</section>
 <div class="layout"><section class="card scanner"><div class="card-heading"><h2>Scan a leaf</h2><span class="tag">LIVE</span></div><p class="hint auto-label">Automatic plant identification · no selection needed</p><div id="viewfinder" class="viewfinder"><video id="camera" autoplay muted playsinline hidden></video><img id="photo" alt="Selected leaf" hidden><div id="placeholder"><span class="leaf">🌿</span><strong>Ready to scan</strong><small>Keep one leaf inside the frame</small></div><div class="reticle" aria-hidden="true"></div></div><p id="cameraStatus" class="hint" role="status">Choose live camera or a leaf photo.</p><div class="actions"><button id="start">Start camera</button><button id="stop" class="secondary" hidden>Stop camera</button><label class="secondary upload">Upload photo<input id="file" type="file" accept="image/*"></label></div></section>
 <section class="card results"><div class="card-heading"><h2>Scan result</h2><span id="resultBadge" class="tag neutral">WAITING</span></div><div id="result" aria-live="polite"><div class="species-result"><small>Plant species match</small><strong id="speciesMatch">—</strong><span id="speciesDetails"></span></div><p id="crop" class="kicker">NO SCAN YET</p><h3 id="diagnosis">Waiting for a leaf</h3><p id="advice" class="hint">Start the camera to see your result here.</p><div class="score-label"><span>Disease model confidence</span><strong id="score">—</strong></div><div class="meter"><div id="bar"></div></div><h4>Possible matches</h4><ol id="alternatives" class="matches"></ol></div><button id="save" class="secondary" disabled>Save scan</button></section></div>
 <section class="card history"><div class="card-heading"><h2>Scan history</h2><button id="clear" class="text-button">Clear</button></div><p id="empty" class="hint">Saved scans stay on this device.</p><ul id="history"></ul></section>
-<footer>Species lookup: 4,271 taxa. Disease screening: 38 conditions across 14 crops. <a href="https://github.com/nannaabhiram/Leaf-Disease-detection">Project information</a></footer>
+
+<section class="card coverage-detail" aria-labelledby="coverage-title">
+    <div class="card-heading"><h2 id="coverage-title">What can we detect?</h2><span class="tag">CURRENT</span></div>
+    <p class="hint">The plant model can suggest matches from 4,271 species. The crop disease model covers the 14 plant types below and 38 healthy or diseased conditions.</p>
+    <ul class="crop-list" aria-label="Plants with disease screening">
+        <li>Apple</li><li>Blueberry</li><li>Cherry</li><li>Corn (maize)</li><li>Grape</li><li>Orange</li><li>Peach</li><li>Bell pepper</li><li>Potato</li><li>Raspberry</li><li>Soybean</li><li>Squash</li><li>Strawberry</li><li>Tomato</li>
+    </ul>
+    <p class="coverage-note"><strong>Species identification only:</strong> Maple, mango and neem are in the botanical lookup. Their disease classifiers are planned.</p>
+</section>
+<section class="card roadmap" aria-labelledby="roadmap-title">
+    <div class="card-heading"><h2 id="roadmap-title">Future expansion</h2><span class="tag neutral">PROPOSED TARGETS</span></div>
+    <p class="hint">Planned additions depend on finding suitable trained models and validating their predictions.</p>
+    <div class="roadmap-grid">
+        <article class="roadmap-item"><span class="kicker">NEXT PHASE</span><strong>17 crop types</strong><span class="roadmap-count">+3 disease classifiers</span><p>Maple, mango and neem disease screening.</p></article>
+        <article class="roadmap-item"><span class="kicker">LATER PHASE</span><strong>25 crop types</strong><span class="roadmap-count">+8 additional crop types</span><p>Rice, wheat, banana, guava, coconut, coffee, cotton and onion.</p></article>
+        <article class="roadmap-item"><span class="kicker">SPECIES LOOKUP GOAL</span><strong>5,000 species</strong><span class="roadmap-count">+729 botanical taxa</span><p>Expand identification coverage for additional trees and crops.</p></article>
+    </div>
+</section>
+<footer>Preliminary plant health screening. <a href="https://github.com/nannaabhiram/Leaf-Disease-detection/wiki">Project documentation</a> · <a href="https://github.com/nannaabhiram/Leaf-Disease-detection">GitHub</a></footer>
 </main></body></html>
